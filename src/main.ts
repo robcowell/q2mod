@@ -6,6 +6,7 @@ import { parse4V } from './parse4v';
 import { parseSET } from './parseset';
 import { convertToMOD } from './converter';
 import { writeMOD } from './modwriter';
+import { QuartetPreviewPlayer } from './preview';
 import JSZip from 'jszip';
 
 interface FilePair {
@@ -26,6 +27,8 @@ class ConverterApp {
   private clearBtn: HTMLButtonElement;
   private matchTempoCheckbox: HTMLInputElement;
   private authenticSlidesCheckbox: HTMLInputElement;
+  private previewPlayer: QuartetPreviewPlayer;
+  private currentlyPlaying: string | null = null;
   
   constructor() {
     this.dropZone = document.getElementById('dropZone')!;
@@ -35,6 +38,11 @@ class ConverterApp {
     this.clearBtn = document.getElementById('clearBtn') as HTMLButtonElement;
     this.matchTempoCheckbox = document.getElementById('matchTempo') as HTMLInputElement;
     this.authenticSlidesCheckbox = document.getElementById('authenticSlides') as HTMLInputElement;
+    
+    this.previewPlayer = new QuartetPreviewPlayer();
+    this.previewPlayer.setOnPlaybackStateChange((isPlaying) => {
+      this.updateUI();
+    });
     
     this.setupEventListeners();
   }
@@ -138,6 +146,25 @@ class ConverterApp {
         info.appendChild(name);
         info.appendChild(files);
         
+        const actions = document.createElement('div');
+        actions.className = 'file-pair-actions';
+        actions.style.display = 'flex';
+        actions.style.gap = '10px';
+        actions.style.alignItems = 'center';
+        
+        // Preview button
+        if (pair.setFile && pair.fourVFile) {
+          const previewBtn = document.createElement('button');
+          previewBtn.className = 'btn-preview';
+          previewBtn.textContent = this.currentlyPlaying === pair.name ? '⏹ Stop' : '▶ Preview';
+          previewBtn.style.padding = '6px 12px';
+          previewBtn.style.fontSize = '0.85em';
+          previewBtn.addEventListener('click', () => {
+            this.togglePreview(pair.name, pair.setFile!, pair.fourVFile!);
+          });
+          actions.appendChild(previewBtn);
+        }
+        
         const status = document.createElement('div');
         status.className = `file-pair-status status-${pair.status}`;
         
@@ -151,8 +178,9 @@ class ConverterApp {
           status.textContent = `✗ ${pair.error || 'Error'}`;
         }
         
+        actions.appendChild(status);
         div.appendChild(info);
-        div.appendChild(status);
+        div.appendChild(actions);
         this.fileList.appendChild(div);
       }
     }
@@ -249,7 +277,43 @@ class ConverterApp {
     URL.revokeObjectURL(url);
   }
   
+  private async togglePreview(name: string, setFile: File, fourVFile: File): Promise<void> {
+    if (this.currentlyPlaying === name) {
+      // Stop playback
+      this.previewPlayer.stop();
+      this.currentlyPlaying = null;
+      this.updateUI();
+      return;
+    }
+
+    // Stop any currently playing preview
+    if (this.currentlyPlaying) {
+      this.previewPlayer.stop();
+    }
+
+    try {
+      const setArrayBuffer = await setFile.arrayBuffer();
+      const fourVArrayBuffer = await fourVFile.arrayBuffer();
+      
+      const parsedSET = parseSET(setArrayBuffer);
+      const parsed4V = parse4V(fourVArrayBuffer);
+      
+      this.currentlyPlaying = name;
+      await this.previewPlayer.play(parsed4V, parsedSET);
+      this.updateUI();
+    } catch (error) {
+      console.error('Preview error:', error);
+      alert('Preview failed: ' + (error instanceof Error ? error.message : 'Unknown error'));
+      this.currentlyPlaying = null;
+      this.updateUI();
+    }
+  }
+
   private clear() {
+    if (this.currentlyPlaying) {
+      this.previewPlayer.stop();
+      this.currentlyPlaying = null;
+    }
     this.filePairs.clear();
     this.fileInput.value = '';
     this.updateUI();
