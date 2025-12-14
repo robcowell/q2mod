@@ -210,10 +210,10 @@ class ConverterApp {
       // Single file: download directly
       const pair = successfulPairs[0];
       // Convert Uint8Array to ArrayBuffer for Blob constructor
-      const arrayBuffer = pair.modData!.buffer.slice(
-        pair.modData!.byteOffset,
-        pair.modData!.byteOffset + pair.modData!.byteLength
-      );
+      // Create a new ArrayBuffer to ensure proper type (not SharedArrayBuffer)
+      const arrayBuffer = new ArrayBuffer(pair.modData!.length);
+      const view = new Uint8Array(arrayBuffer);
+      view.set(pair.modData!);
       const blob = new Blob([arrayBuffer], { type: 'audio/mod' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
