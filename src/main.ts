@@ -209,7 +209,12 @@ class ConverterApp {
     if (successfulPairs.length === 1) {
       // Single file: download directly
       const pair = successfulPairs[0];
-      const blob = new Blob([pair.modData!.buffer], { type: 'audio/mod' });
+      // Convert Uint8Array to ArrayBuffer for Blob constructor
+      const arrayBuffer = pair.modData!.buffer.slice(
+        pair.modData!.byteOffset,
+        pair.modData!.byteOffset + pair.modData!.byteLength
+      );
+      const blob = new Blob([arrayBuffer], { type: 'audio/mod' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
