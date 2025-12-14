@@ -7,3 +7,17 @@ dist/
 *.SET
 *.zip
 
+q2mod/common.h
+q2mod/dump0.txt
+q2mod/dump1.txt
+q2mod/dump2.txt
+q2mod/dump3.txt
+q2mod/fte-desktop
+q2mod/main.c
+q2mod/Makefile
+q2mod/mod.h
+q2mod/pattern.h
+q2mod/q2mod
+q2mod/voice.h
+Quartet File Formats.pdf
+test-conversion.js
