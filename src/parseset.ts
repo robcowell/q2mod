@@ -314,15 +314,6 @@ function parseAVRFullFormat(arrayBuffer: ArrayBuffer, offset: number): AVRSample
     loopEnd: finalLoopEnd,
     isLooping: finalIsLooping
   };
-  
-  return {
-    name,
-    data: sampleData,
-    length,
-    loopStart,
-    loopEnd,
-    isLooping
-  };
 }
 
 /**

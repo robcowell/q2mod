@@ -66,6 +66,7 @@ class ConverterApp {
     this.dropZone.addEventListener('drop', (e) => {
       e.preventDefault();
       this.dropZone.classList.remove('dragover');
+      if (!e.dataTransfer) return;
       const files = Array.from(e.dataTransfer.files);
       this.handleFiles(files);
     });
@@ -208,7 +209,7 @@ class ConverterApp {
     if (successfulPairs.length === 1) {
       // Single file: download directly
       const pair = successfulPairs[0];
-      const blob = new Blob([pair.modData!], { type: 'audio/mod' });
+      const blob = new Blob([pair.modData!.buffer], { type: 'audio/mod' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
