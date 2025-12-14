@@ -1,0 +1,9 @@
+node_modules/
+dist/
+*.log
+.DS_Store
+*.mod
+*.4V
+*.SET
+*.zip
+
